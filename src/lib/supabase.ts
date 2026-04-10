@@ -1,35 +1,36 @@
 import { createClient } from "@supabase/supabase-js";
-import { auth } from "@clerk/nextjs/server";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  global: {
-    fetch: (url, options = {}) => {
-      return fetch(url, {
-        ...options,
-        cache: "no-store",
-      });
-    },
-  },
-});
+// Use native fetch to avoid browser extension interference
+const customFetch: typeof fetch = (input, init) => {
+  return globalThis.fetch(input, init);
+};
 
-export async function createSupabaseServerClient() {
-  const { getToken } = await auth();
-  const token = await getToken();
+// Client-side Supabase client (uses Supabase Auth)
+// Only create client if credentials exist
+export const supabase = (supabaseUrl && supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+      global: {
+        fetch: customFetch,
+      },
+    })
+  : null;
 
+// Server-side Supabase client factory
+export function createSupabaseServerClient() {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error("Supabase environment variables are not configured");
+  }
+  
   return createClient(supabaseUrl, supabaseAnonKey, {
-    global: {
-      headers: {
-        Authorization: token ? `Bearer ${token}` : "",
-      },
-      fetch: (url, options = {}) => {
-        return fetch(url, {
-          ...options,
-          cache: "no-store",
-        });
-      },
+    auth: {
+      persistSession: false,
     },
   });
 }

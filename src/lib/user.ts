@@ -1,5 +1,9 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { supabase } from "./supabase";
 
 export async function getCurrentUser() {
-  return await currentUser();
+  if (!supabase) return null;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
 }
