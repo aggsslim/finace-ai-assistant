@@ -58,14 +58,15 @@ export function Sidebar() {
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="p-6 border-b">
+          {/* Logo - centered on mobile */}
+          <div className="p-4 lg:p-6 border-b">
             <div className="flex items-center justify-between">
+              <div className="flex-1 lg:flex-0" />
               <div className="flex items-center gap-2">
                 <div className="rounded-full bg-gradient-to-r from-blue-600 to-blue-400 p-2">
                   <Wallet className="w-5 h-5 text-white" />
                 </div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
+                <h1 className="text-lg lg:text-xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent animate-pulse">
                   Keuangan AI
                 </h1>
               </div>
